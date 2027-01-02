@@ -1,4 +1,4 @@
-// Shared helpers for FlipFund Greeting Cards delivery. Plain JavaScript so Node can unit-test it.
+// Shared helpers for SoldMargin Greeting Cards delivery. Plain JavaScript so Node can unit-test it.
 export const TXN_RE = /^txn_[a-z0-9]{26}$/i;
 export const PRICE_RE = /^pri_[a-z0-9]{26}$/i;
 
@@ -30,7 +30,7 @@ export function paddleApiBase(apiKey) {
 }
 
 // A transaction unlocks a download only if Paddle says it is completed/paid and it
-// contains exactly one FlipFund Greeting Cards catalog price.
+// contains exactly one SoldMargin Greeting Cards catalog price.
 export function checkPaidTransaction(txn, catalog) {
   if (!txn || typeof txn !== "object") return { ok: false, reason: "not_completed" };
   if (!["completed", "paid"].includes(txn.status)) return { ok: false, reason: "not_completed" };

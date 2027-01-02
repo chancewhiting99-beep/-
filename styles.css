@@ -4,7 +4,7 @@
 .checkout-live{margin-top:22px}.buy-button{border:0;cursor:pointer;font-family:var(--sans);min-width:200px}.buy-button:disabled{opacity:.6;cursor:progress}.checkout-fine{margin:10px 0 0;color:var(--muted);font-size:10px;line-height:1.6}.checkout-status{margin:6px 0 0;color:var(--green);font-size:11px}.checkout-status:empty{display:none}.button.secondary{border:1px solid var(--line);background:transparent;color:var(--green);cursor:pointer;font-family:var(--sans)}.order-ref{color:var(--muted);font-size:11px}.order-ref:empty{display:none}[hidden]{display:none!important}
 
 
-/* FlipFund shared brand: navy and lime */
+/* SoldMargin shared brand: navy and lime */
 html .ff-brand{display:inline-flex;align-items:center;gap:10px;background:#10243e;color:#fff;text-decoration:none;font-family:Arial,"Segoe UI",sans-serif;letter-spacing:normal;line-height:1.15;border-radius:10px;padding:6px 10px;max-width:100%;box-sizing:border-box;vertical-align:middle}
 html .ff-brand:hover{text-decoration:none}
 html .ff-brand .ff-icon{display:block;width:36px;height:36px;flex:0 0 36px}
@@ -34,3 +34,11 @@ html .ff-tagline{display:block;font-size:12px;line-height:1.5;margin-top:5px}
 :root{--paper:#f5f7fa;--ink:#10243e;--green:#10243e;--green2:#1c385c;--orange:#087f5b;--line:#dce3eb}
 html .header{margin-top:12px}
 a:focus-visible,summary:focus-visible{outline-color:#087f5b}
+
+/* Keep the longer SoldMargin wordmark usable on narrow screens */
+html .ff-brand .ff-word{white-space:nowrap}
+html header.ff-header .ff-brand{min-width:0}
+@media(max-width:380px){
+ html .ff-brand .ff-word{font-size:18px}
+ html .ff-brand .ff-text{flex-wrap:wrap;gap:2px 6px}
+}
