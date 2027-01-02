@@ -1,4 +1,4 @@
-// Unit tests for SavvyCart's shared delivery logic and Paddle signature check.
+// Unit tests for SoldMargin Greeting Cards's shared delivery logic and Paddle signature check.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
@@ -20,7 +20,7 @@ test("parseCatalog keeps valid entries and drops junk", () => {
   assert.equal(parseCatalog(JSON.stringify({ [PRICE]: { path: "../secret.pdf" } })).size, 0);
 });
 
-test("completed SavvyCart transaction unlocks the file", () => {
+test("completed SoldMargin Greeting Cards transaction unlocks the file", () => {
   const c = parseCatalog(catalogJson);
   const r = checkPaidTransaction({ status: "completed", items: [{ price: { id: PRICE }, quantity: 1 }], currency_code: "USD" }, c);
   assert.equal(r.ok, true);

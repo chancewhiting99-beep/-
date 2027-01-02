@@ -1,4 +1,4 @@
-// SavvyCart checkout + instant delivery (Paddle.js overlay checkout).
+// SoldMargin Greeting Cards checkout + instant delivery (Paddle.js overlay checkout).
 // No secrets live here. Payment confirmation is always checked server-side by
 // the savvycart-download function before a download link is issued.
 (function () {

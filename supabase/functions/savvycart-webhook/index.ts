@@ -1,4 +1,4 @@
-// SavvyCart: records paid one-time orders and refunds from Paddle.
+// SoldMargin Greeting Cards: records paid one-time orders and refunds from Paddle.
 // Deploy with JWT verification OFF (Paddle cannot send a Supabase JWT).
 // Secrets: PADDLE_WEBHOOK_SECRET (this destination's pdl_ntfset_ secret), SAVVYCART_PRODUCTS.
 import { verifyPaddleSignature } from "../_shared/paddle-webhook-signature.js";
@@ -42,7 +42,7 @@ Deno.serve(async (req: Request) => {
     if (!TXN_RE.test(txnId)) return reply("Ignored", 200);
     const items = Array.isArray(txn.items) ? txn.items : [];
     const ours = items.filter((i: any) => catalog.has(String(i?.price?.id ?? i?.price_id ?? "").toLowerCase()));
-    if (ours.length === 0) return reply("Ignored: not a SavvyCart order", 200);
+    if (ours.length === 0) return reply("Ignored: not a SoldMargin Greeting Cards order", 200);
     if (items.length !== 1 || ours.length !== 1) return reply("Ignored: unsupported item composition", 200);
     const priceId = String(ours[0]?.price?.id ?? ours[0]?.price_id).toLowerCase();
     if (!PRICE_RE.test(priceId)) return reply("Ignored", 200);
@@ -84,13 +84,13 @@ Deno.serve(async (req: Request) => {
     });
     if (!res.ok) return reply("Could not record refund", 500);
     const updated = await res.json().catch(() => []);
-    // No recorded order yet. Either the refund is for another product (BUY SMART,
+    // No recorded order yet. Either the refund is for another product (SoldMargin,
     // template shop), which must not create a row here, or it arrived before the
-    // SavvyCart transaction.completed event. Ask Paddle which product it was.
+    // SoldMargin Greeting Cards transaction.completed event. Ask Paddle which product it was.
     if (!Array.isArray(updated) || updated.length === 0) {
       const scope = await refundScope(txnId, catalog);
       if (scope === "unknown") return reply("Could not verify the refunded transaction", 500);
-      if (scope !== "savvycart") return reply("Ignored: not a SavvyCart order", 200);
+      if (scope !== "savvycart") return reply("Ignored: not a SoldMargin Greeting Cards order", 200);
       const priceId = [...catalog.keys()][0];
       const ins = await rest(supabaseUrl, serviceKey, "savvycart_orders?on_conflict=transaction_id", {
         method: "POST",
@@ -119,7 +119,7 @@ Deno.serve(async (req: Request) => {
   return reply("Ignored", 200);
 });
 
-// "savvycart" if the refunded transaction contains a SavvyCart price,
+// "savvycart" if the refunded transaction contains a SoldMargin Greeting Cards price,
 // "other" if it does not (or Paddle does not know it), "unknown" if Paddle
 // could not be asked, so the event is retried rather than lost.
 async function refundScope(txnId: string, catalog: Map<string, unknown>): Promise<"savvycart" | "other" | "unknown"> {

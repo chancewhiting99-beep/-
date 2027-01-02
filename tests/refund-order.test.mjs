@@ -64,7 +64,7 @@ function setup(paddleStatus = 200) {
 const completed = (price = CARD) => ({ event_id: "evt_c", event_type: "transaction.completed", data: { id: TXN, status: "completed", items: [{ price: { id: price }, quantity: 1 }] } });
 const refund = { event_id: "evt_r", event_type: "adjustment.created", data: { transaction_id: TXN, action: "refund", type: "full", status: "approved" } };
 
-test("refund before the SavvyCart completed event is remembered and blocks later completion", async () => {
+test("refund before the SoldMargin Greeting Cards completed event is remembered and blocks later completion", async () => {
   const h = setup();
   h.paddle.set(TXN, { id: TXN, items: [{ price: { id: CARD } }] });
   assert.equal((await h.send(refund)).status, 200);
@@ -73,15 +73,15 @@ test("refund before the SavvyCart completed event is remembered and blocks later
   assert.equal(h.orders.get(TXN).status, "refunded");
 });
 
-test("refund of another product with no SavvyCart order creates no row", async () => {
+test("refund of another product with no SoldMargin Greeting Cards order creates no row", async () => {
   const h = setup();
   h.paddle.set(TXN, { id: TXN, items: [{ price: { id: OTHER } }] });
   const res = await h.send(refund);
-  assert.match(await res.text(), /not a SavvyCart order/);
+  assert.match(await res.text(), /not a SoldMargin Greeting Cards order/);
   assert.equal(h.orders.size, 0);
 });
 
-test("refund of a recorded SavvyCart order marks it refunded", async () => {
+test("refund of a recorded SoldMargin Greeting Cards order marks it refunded", async () => {
   const h = setup();
   await h.send(completed());
   await h.send(refund);

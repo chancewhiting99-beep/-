@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the public SavvyCart site into dist/.
+# Builds the public SoldMargin Greeting Cards site into dist/.
 # Only the files listed here are published, so backend source (supabase/) and
 # docs are never served by the static site.
 set -euo pipefail
