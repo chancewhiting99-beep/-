@@ -84,24 +84,9 @@ Deno.serve(async (req: Request) => {
     });
     if (!res.ok) return reply("Could not record refund", 500);
     const updated = await res.json().catch(() => []);
-    // If the refund arrives before the order was recorded, store it as refunded so a
-    // later download check cannot treat the order as paid.
-    if (!Array.isArray(updated) || updated.length === 0) {
-      const priceId = [...catalog.keys()][0];
-      const ins = await rest(supabaseUrl, serviceKey, "savvycart_orders?on_conflict=transaction_id", {
-        method: "POST",
-        headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
-        body: JSON.stringify({
-          transaction_id: txnId,
-          price_id: priceId,
-          product_path: catalog.get(priceId)!.path,
-          status: "refunded",
-          refunded_at: new Date().toISOString(),
-          last_event_id: event.event_id,
-        }),
-      });
-      if (!ins.ok) return reply("Could not record refund", 500);
-    }
+    // Only SavvyCart orders are tracked here. A refund for any other product
+    // (BUY SMART, template shop) matches no row and is ignored.
+    if (!Array.isArray(updated) || updated.length === 0) return reply("Ignored: not a SavvyCart order", 200);
     return reply("Refund recorded", 200);
   }
 
