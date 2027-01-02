@@ -12,15 +12,15 @@ window.SAVVYCART_CONFIG = {
   environment: "production",
 
   // Paddle > Developer tools > Authentication > Client-side tokens.
-  clientToken: "live_REPLACE_WITH_PADDLE_CLIENT_TOKEN",
+  clientToken: "live_abcf5a734419ddd54d9dc65809c",
 
   // Base URL of the Supabase project that hosts the SavvyCart functions.
-  functionsBaseUrl: "https://REPLACE_WITH_PROJECT_REF.supabase.co/functions/v1",
+  functionsBaseUrl: "https://tunexspwrroyssgdwaqs.supabase.co/functions/v1",
 
   products: {
     "love-looks-beautiful": {
       name: "Love Looks Beautiful",
-      priceId: "pri_REPLACE_WITH_SAVVYCART_CARD_PRICE_ID"
+      priceId: "pri_01mba9brp1hf6bqrywwycbzpte"
     }
   }
 };
