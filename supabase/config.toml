@@ -1,0 +1,9 @@
+# SavvyCart functions are called by Paddle and by buyers' browsers, neither of
+# which sends a Supabase JWT. Each function does its own verification instead:
+# savvycart-webhook checks the Paddle signature; savvycart-download checks the
+# transaction with the Paddle API.
+[functions.savvycart-webhook]
+verify_jwt = false
+
+[functions.savvycart-download]
+verify_jwt = false
