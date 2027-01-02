@@ -1,6 +1,6 @@
-// SavvyCart: returns a short-lived signed download URL for a paid order.
+// FlipFund Greeting Cards: returns a short-lived signed download URL for a paid order.
 // The browser sends only the Paddle transaction ID. This function asks Paddle
-// directly whether that transaction is completed and for a SavvyCart price,
+// directly whether that transaction is completed and for a FlipFund Greeting Cards price,
 // so a visitor cannot unlock a file by editing the page.
 // Secrets: PADDLE_API_KEY (server only), SAVVYCART_PRODUCTS, SAVVYCART_ALLOWED_ORIGINS (optional).
 import { TXN_RE, allowedOrigins, checkPaidTransaction, corsHeaders, paddleApiBase, parseCatalog } from "../_shared/savvycart.js";
@@ -50,7 +50,7 @@ Deno.serve(async (req: Request) => {
   const check = checkPaidTransaction(txn, catalog);
   if (!check.ok) {
     if (check.reason === "not_completed") return json({ error: "pending", message: "Payment not confirmed yet." }, 202);
-    return json({ error: "not_savvycart", message: "This order is not for a SavvyCart product." }, 403);
+    return json({ error: "not_savvycart", message: "This order is not for a FlipFund Greeting Cards product." }, 403);
   }
 
   const signRes = await fetch(

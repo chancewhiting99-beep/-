@@ -1,4 +1,4 @@
-# SavvyCart functions are called by Paddle and by buyers' browsers, neither of
+# FlipFund Greeting Cards functions are called by Paddle and by buyers' browsers, neither of
 # which sends a Supabase JWT. Each function does its own verification instead:
 # savvycart-webhook checks the Paddle signature; savvycart-download checks the
 # transaction with the Paddle API.

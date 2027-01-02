@@ -1,4 +1,4 @@
-// SavvyCart public checkout configuration.
+// FlipFund Greeting Cards public checkout configuration.
 //
 // Everything in this file is visible to visitors, so it must only contain
 // PUBLIC values: the Paddle client-side token (starts with "live_") and price
@@ -14,7 +14,7 @@ window.SAVVYCART_CONFIG = {
   // Paddle > Developer tools > Authentication > Client-side tokens.
   clientToken: "live_abcf5a734419ddd54d9dc65809c",
 
-  // Base URL of the Supabase project that hosts the SavvyCart functions.
+  // Base URL of the Supabase project that hosts the FlipFund Greeting Cards functions.
   functionsBaseUrl: "https://tunexspwrroyssgdwaqs.supabase.co/functions/v1",
 
   products: {

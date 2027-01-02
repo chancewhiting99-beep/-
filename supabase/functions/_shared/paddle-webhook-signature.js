@@ -1,4 +1,4 @@
-// Copied from BUY SMART's tested Paddle signature verifier (HMAC-SHA256 of "ts:body", 5 s tolerance).
+// Copied from FlipFund's tested Paddle signature verifier (HMAC-SHA256 of "ts:body", 5 s tolerance).
 const encoder = new TextEncoder();
 
 function toHex(bytes) {
