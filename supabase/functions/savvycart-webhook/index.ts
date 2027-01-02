@@ -2,7 +2,7 @@
 // Deploy with JWT verification OFF (Paddle cannot send a Supabase JWT).
 // Secrets: PADDLE_WEBHOOK_SECRET (this destination's pdl_ntfset_ secret), SAVVYCART_PRODUCTS.
 import { verifyPaddleSignature } from "../_shared/paddle-webhook-signature.js";
-import { PRICE_RE, TXN_RE, parseCatalog } from "../_shared/savvycart.js";
+import { PRICE_RE, TXN_RE, paddleApiBase, parseCatalog } from "../_shared/savvycart.js";
 
 const reply = (text: string, status = 200) => new Response(text, { status });
 
@@ -84,11 +84,59 @@ Deno.serve(async (req: Request) => {
     });
     if (!res.ok) return reply("Could not record refund", 500);
     const updated = await res.json().catch(() => []);
-    // Only SavvyCart orders are tracked here. A refund for any other product
-    // (BUY SMART, template shop) matches no row and is ignored.
-    if (!Array.isArray(updated) || updated.length === 0) return reply("Ignored: not a SavvyCart order", 200);
+    // No recorded order yet. Either the refund is for another product (BUY SMART,
+    // template shop), which must not create a row here, or it arrived before the
+    // SavvyCart transaction.completed event. Ask Paddle which product it was.
+    if (!Array.isArray(updated) || updated.length === 0) {
+      const scope = await refundScope(txnId, catalog);
+      if (scope === "unknown") return reply("Could not verify the refunded transaction", 500);
+      if (scope !== "savvycart") return reply("Ignored: not a SavvyCart order", 200);
+      const priceId = [...catalog.keys()][0];
+      const ins = await rest(supabaseUrl, serviceKey, "savvycart_orders?on_conflict=transaction_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify({
+          transaction_id: txnId,
+          price_id: priceId,
+          product_path: catalog.get(priceId)!.path,
+          status: "refunded",
+          refunded_at: new Date().toISOString(),
+          last_event_id: event.event_id,
+        }),
+      });
+      if (!ins.ok) return reply("Could not record refund", 500);
+      // If the completed event raced in first, make sure the row ends refunded.
+      const again = await rest(supabaseUrl, serviceKey, "savvycart_orders?transaction_id=eq." + encodeURIComponent(txnId), {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ status: "refunded", refunded_at: new Date().toISOString(), last_event_id: event.event_id }),
+      });
+      if (!again.ok) return reply("Could not record refund", 500);
+    }
     return reply("Refund recorded", 200);
   }
 
   return reply("Ignored", 200);
 });
+
+// "savvycart" if the refunded transaction contains a SavvyCart price,
+// "other" if it does not (or Paddle does not know it), "unknown" if Paddle
+// could not be asked, so the event is retried rather than lost.
+async function refundScope(txnId: string, catalog: Map<string, unknown>): Promise<"savvycart" | "other" | "unknown"> {
+  const apiKey = Deno.env.get("PADDLE_API_KEY") ?? "";
+  if (!apiKey) return "unknown";
+  try {
+    const res = await fetch(paddleApiBase(apiKey) + "/transactions/" + encodeURIComponent(txnId), {
+      headers: { authorization: "Bearer " + apiKey },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.status === 404) return "other";
+    if (!res.ok) return "unknown";
+    const txn = (await res.json().catch(() => null))?.data;
+    const items = Array.isArray(txn?.items) ? txn.items : null;
+    if (!items) return "unknown";
+    return items.some((i: any) => catalog.has(String(i?.price?.id ?? i?.price_id ?? "").toLowerCase())) ? "savvycart" : "other";
+  } catch {
+    return "unknown";
+  }
+}
