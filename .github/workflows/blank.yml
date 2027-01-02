@@ -22,12 +22,10 @@ jobs:
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checkout the pull request head directly. This avoids relying on a stale
-      # or not-yet-created pull-request merge ref.
+      # Use the default checkout ref, which supports this repository's SHA-256 commits.
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
 
       # Runs a single command using the runners shell
